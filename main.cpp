@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <vector>
 #include <string>
+#include <fstream>
 using namespace std;
 
 
@@ -17,6 +18,9 @@ int main() {
     int AppleCX = 325;
     int AppleCY = 325;
     int count {0};
+    int CurScore;
+
+    int badAppleCX = (rand()%36 + 2)*25, badAppleCY = (rand()%28 + 2)*25;
 
     vector <Vector2> history;
     Vector2 velocity = {0,0};
@@ -30,25 +34,35 @@ int main() {
     int step = 1;
     bool boosted = false;
 
+    enum play {Off,On};
+    play CurrentScreen = Off;
+
     while (!WindowShouldClose()) {
+
+        while(CurrentScreen == Off){
+            BeginDrawing();
+                ClearBackground(GREEN);
+                DrawText("SNAKE",150,100,200,WHITE);
+                DrawText("XENZIA",110,280,200,WHITE);
+                DrawText("Press Space to Play",260,600,40,WHITE);
+            EndDrawing();
+            if(IsKeyPressed(KEY_SPACE)) CurrentScreen = On;
+        }
 
         if(IsKeyPressed(KEY_RIGHT) && OldKey != KEY_RIGHT && OldKey != KEY_LEFT){
             velocity = {float(snake_speed_x),0};
-
             OldKey = KEY_RIGHT;
+
         } else if(IsKeyPressed(KEY_LEFT) && OldKey != KEY_LEFT && OldKey != KEY_RIGHT){
             velocity = {-float(snake_speed_x),0};
-
             OldKey = KEY_LEFT;
 
         } else if(IsKeyPressed(KEY_DOWN) && OldKey != KEY_DOWN && OldKey != KEY_UP){
             velocity = {0,float(snake_speed_y)};
-
             OldKey = KEY_DOWN;
 
         } else if(IsKeyPressed(KEY_UP) && OldKey != KEY_UP && OldKey != KEY_DOWN){
             velocity = {0,-float(snake_speed_y)};
-
             OldKey = KEY_UP;
 
         }
@@ -62,7 +76,7 @@ int main() {
         history.insert(history.begin(), snake_pos);
         if (history.size() > 2000) history.pop_back();
             
-
+        bool eaten = false;
         Vector2 appleCenter = {float(AppleCX),float(AppleCY)};
         Rectangle headRect = {snake_pos.x,snake_pos.y,50,50};
         if (CheckCollisionCircleRec(appleCenter, 10, headRect)) {
@@ -71,23 +85,49 @@ int main() {
             if(AppleCX % 50 == 0) AppleCX+=25;
             AppleCY = ((rand()%28 + 2)*25);
             if(AppleCY % 50 == 0) AppleCY+=25;
+            eaten = true;
+        }
+        Vector2 badAppleCenter = {float(badAppleCX),float(badAppleCY)};
+        if(eaten){
+            while(AppleCX == badAppleCX && AppleCY == badAppleCY){
+                badAppleCX = (rand()%36 + 2)*25;
+                if(badAppleCX % 50 == 0) badAppleCX+=25;
+                badAppleCY = ((rand()%28 + 2)*25);
+                if(badAppleCY % 50 == 0) badAppleCY+=25;
+            }
         }
 
+
+        if (CheckCollisionCircleRec(badAppleCenter, 10, headRect) && CurScore >= 150) {
+            flag = false;
+        }
+    
         if((snake_pos.x < 8 || snake_pos.x>940) || (snake_pos.y < 8 || snake_pos.y > 740)){
             flag = false;
             break;
         }
 
-        int score = count*10;
+        for (int i = 1; i <= count; i++){
+            int idx = i * step;
+            if (idx < (int)history.size()){
+                Rectangle bodySegmentRect = {history[idx].x,history[idx].y,50,50};
+                if (CheckCollisionRecs(headRect, bodySegmentRect)) {
+                    flag = false; 
+                    break;        
+                }
+            }
+        }
+        if(!flag) break;
 
-        string ScoreDisplay= to_string(score);
+        CurScore = count*10;
+
+        string ScoreDisplay= to_string(CurScore);
 
         BeginDrawing();
             ClearBackground(GREEN);
-            DrawText(ScoreDisplay.c_str(),920,70,40,BLACK);
+            DrawText(ScoreDisplay.c_str(),880,70,40,BLACK);
 
             DrawRectangle(snake_x, snake_y,50,50, WHITE);
-
             
             for (int i = 1; i <= count; i++) {
                 int idx = i * step;
@@ -97,6 +137,10 @@ int main() {
             }        
 
             DrawCircle(AppleCX, AppleCY, 10, RED);
+            if(CurScore >=150){
+                DrawCircle(badAppleCX, badAppleCY, 10, DARKPURPLE);
+            }
+
 
             for(int i=0;i<SCREEN_HEIGHT/50;i++){
                 DrawLine(0,i*50,SCREEN_WIDTH,i*50,WHITE);
@@ -109,27 +153,56 @@ int main() {
             DrawRectangle(0, SCREEN_HEIGHT-50, SCREEN_WIDTH, 50, DARKGREEN);   
             DrawRectangle(0, 0, 50, SCREEN_HEIGHT, DARKGREEN);                       
             DrawRectangle(SCREEN_WIDTH - 50, 0, 50, SCREEN_HEIGHT,DARKGREEN); 
-            
-            
-            
-            
+                      
         EndDrawing();
-
-        cout << snake_x << " " << snake_y << endl;
-
     }
 
     if(!flag){
-        WaitTime(0.4);
+        WaitTime(0.5);
         BeginDrawing();
             ClearBackground(GREEN);
             DrawText("YOU",200,130,280,WHITE);
             DrawText("DIED!",100,400,280,WHITE);
         EndDrawing();
-        WaitTime(1.5);
+        WaitTime(2);
+
+        ifstream odata("Scores.txt");
+        int numHighScore;
+        odata >> numHighScore;
+        
+        string strCurrentScore = to_string(CurScore);
+        string strHighScore = to_string(numHighScore);
+
+        int NewHighScore;
+        if(numHighScore < CurScore) NewHighScore = CurScore;
+        
+        if(CurScore <= numHighScore){
+            ofstream idata("Scores.txt");
+            idata << numHighScore;
+        } else {
+            ofstream idata("Scores.txt");
+            idata << CurScore;
+        }
+
+        string strNewHighScore = to_string(NewHighScore);
+
+        BeginDrawing();
+            ClearBackground(GREEN);
+            DrawText("New Score",40,200,70,BLACK);
+            DrawText(strCurrentScore.c_str(),200,350,60,WHITE);
+            DrawText("High Score",540,200,70,BLACK);
+            DrawText(strHighScore.c_str(),680,350,60,WHITE);
+
+            if(CurScore > numHighScore){
+                DrawText("Woohoo!",320,500,80,WHITE);
+                DrawText("New High Score",180,600,80,WHITE);
+            }
+
+        EndDrawing();
+        WaitTime(2.5);
+        
+        
     }
-
-
     
 
     CloseWindow();

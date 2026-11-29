@@ -1,0 +1,25 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "C:/Users/admin/Documents/raylib/w64devkit/bin/g++.exe",
+            "args": [
+                "${file}", "-o", "${fileDirname}/${fileBasenameNoExtension}.exe",
+                "-I", "C:/Users/admin/Documents/raylib/raylib/src",
+                "-L", "C:/Users/admin/Documents/raylib/raylib/src",
+                "-lraylib", "-lopengl32", "-lgdi32", "-lwinmm"
+            ],
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "build and run",
+            "type": "shell",
+            "command": "${fileDirname}/${fileBasenameNoExtension}.exe",
+            "dependsOn": "build",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        }
+    ]
+}
