@@ -188,7 +188,7 @@ int main() {
 
         BeginDrawing();
             ClearBackground(GREEN);    
-            DrawText("GAME OVER!",70,100,130,WHITE);             //Score page
+            DrawText("GAME OVER!",70,100,130,WHITE);             //Score Page
             DrawText("New Score",40,350,70,BLACK);
             DrawText(strCurrentScore.c_str(),200,450,60,WHITE);
             DrawText("High Score",540,350,70,BLACK);
