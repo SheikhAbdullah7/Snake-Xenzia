@@ -102,7 +102,7 @@ int main() {
             }
 
 
-            if (CheckCollisionCircleRec(badAppleCenter, 10, headRect) && CurScore >= 10) { 
+            if (CheckCollisionCircleRec(badAppleCenter, 10, headRect) && CurScore >= 100) { 
                 flag = false;
             }
         
@@ -141,7 +141,7 @@ int main() {
                 }        
 
                 DrawCircle(AppleCX, AppleCY, 10, RED);      
-                if(CurScore >=10){                                     //Bad Apple display
+                if(CurScore >=100){                                     //Bad Apple display
                     DrawCircle(badAppleCX, badAppleCY, 10, DARKPURPLE);
                 }
 
