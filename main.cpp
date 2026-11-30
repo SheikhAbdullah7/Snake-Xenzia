@@ -39,7 +39,7 @@ int main() {
 
     while (!WindowShouldClose()) {
 
-        while(CurrentScreen == Off){
+        while(CurrentScreen == Off){  //Homepage
             BeginDrawing();
                 ClearBackground(GREEN);
                 DrawText("SNAKE",150,100,200,WHITE);
@@ -49,7 +49,7 @@ int main() {
             if(IsKeyPressed(KEY_SPACE)) CurrentScreen = On;
         }
 
-        if(IsKeyPressed(KEY_RIGHT) && OldKey != KEY_RIGHT && OldKey != KEY_LEFT){
+        if(IsKeyPressed(KEY_RIGHT) && OldKey != KEY_RIGHT && OldKey != KEY_LEFT){  //Movement
             velocity = {float(snake_speed_x),0};
             OldKey = KEY_RIGHT;
 
@@ -72,11 +72,8 @@ int main() {
 
         snake_x = int(snake_pos.x);
         snake_y = int(snake_pos.y);
-
-        history.insert(history.begin(), snake_pos);
-        if (history.size() > 2000) history.pop_back();
             
-        bool eaten = false;
+        bool eaten = false;                                         //Good Apple spawn
         Vector2 appleCenter = {float(AppleCX),float(AppleCY)};
         Rectangle headRect = {snake_pos.x,snake_pos.y,50,50};
         if (CheckCollisionCircleRec(appleCenter, 10, headRect)) {
@@ -87,7 +84,8 @@ int main() {
             if(AppleCY % 50 == 0) AppleCY+=25;
             eaten = true;
         }
-        Vector2 badAppleCenter = {float(badAppleCX),float(badAppleCY)};
+
+        Vector2 badAppleCenter = {float(badAppleCX),float(badAppleCY)};     //bad apple spawn
         if(eaten){
             while(AppleCX == badAppleCX && AppleCY == badAppleCY){
                 badAppleCX = (rand()%36 + 2)*25;
@@ -98,16 +96,16 @@ int main() {
         }
 
 
-        if (CheckCollisionCircleRec(badAppleCenter, 10, headRect) && CurScore >= 150) {
+        if (CheckCollisionCircleRec(badAppleCenter, 10, headRect) && CurScore >= 150) { 
             flag = false;
         }
     
-        if((snake_pos.x < 8 || snake_pos.x>940) || (snake_pos.y < 8 || snake_pos.y > 740)){
+        if((snake_pos.x < 8 || snake_pos.x>940) || (snake_pos.y < 8 || snake_pos.y > 740)){  //Collision with walls
             flag = false;
             break;
         }
 
-        for (int i = 1; i <= count; i++){
+        for (int i = 1; i <= count; i++){              //Self-collision
             int idx = i * step;
             if (idx < (int)history.size()){
                 Rectangle bodySegmentRect = {history[idx].x,history[idx].y,50,50};
@@ -119,37 +117,39 @@ int main() {
         }
         if(!flag) break;
 
-        CurScore = count*10;
+        CurScore = count*10;    
 
         string ScoreDisplay= to_string(CurScore);
 
-        BeginDrawing();
+        BeginDrawing();                                             //Score display
             ClearBackground(GREEN);
             DrawText(ScoreDisplay.c_str(),880,70,40,BLACK);
 
             DrawRectangle(snake_x, snake_y,50,50, WHITE);
             
-            for (int i = 1; i <= count; i++) {
+            history.insert(history.begin(), snake_pos);      //Old rectangles
+            if (history.size() > 2000) history.pop_back();
+            for (int i = 1; i <= count; i++) {                      
                 int idx = i * step;
                 if (idx < (int)history.size()) {
                     DrawRectangle(int(history[idx].x), int(history[idx].y), 50, 50, DARKGREEN);
                 }
             }        
 
-            DrawCircle(AppleCX, AppleCY, 10, RED);
+            DrawCircle(AppleCX, AppleCY, 10, RED);      //Bad Apple display
             if(CurScore >=150){
                 DrawCircle(badAppleCX, badAppleCY, 10, DARKPURPLE);
             }
 
 
-            for(int i=0;i<SCREEN_HEIGHT/50;i++){
+            for(int i=0;i<SCREEN_HEIGHT/50;i++){       //Background grid
                 DrawLine(0,i*50,SCREEN_WIDTH,i*50,WHITE);
             }
             for(int i=0;i<SCREEN_WIDTH/50;i++){
                 DrawLine(i*50,0,i*50,SCREEN_HEIGHT,WHITE);
             }
 
-            DrawRectangle(0, 0, SCREEN_WIDTH, 50, DARKGREEN);                        
+            DrawRectangle(0, 0, SCREEN_WIDTH, 50, DARKGREEN);               //Walls     
             DrawRectangle(0, SCREEN_HEIGHT-50, SCREEN_WIDTH, 50, DARKGREEN);   
             DrawRectangle(0, 0, 50, SCREEN_HEIGHT, DARKGREEN);                       
             DrawRectangle(SCREEN_WIDTH - 50, 0, 50, SCREEN_HEIGHT,DARKGREEN); 
@@ -166,7 +166,7 @@ int main() {
         EndDrawing();
         WaitTime(2);
 
-        ifstream odata("Scores.txt");
+        ifstream odata("Scores.txt");      //Score saving
         int numHighScore;
         odata >> numHighScore;
         
@@ -187,11 +187,12 @@ int main() {
         string strNewHighScore = to_string(NewHighScore);
 
         BeginDrawing();
-            ClearBackground(GREEN);
-            DrawText("New Score",40,200,70,BLACK);
-            DrawText(strCurrentScore.c_str(),200,350,60,WHITE);
-            DrawText("High Score",540,200,70,BLACK);
-            DrawText(strHighScore.c_str(),680,350,60,WHITE);
+            ClearBackground(GREEN);    
+            DrawText("GAME OVER!",70,100,130,WHITE);             //Score page
+            DrawText("New Score",40,350,70,BLACK);
+            DrawText(strCurrentScore.c_str(),200,450,60,WHITE);
+            DrawText("High Score",540,350,70,BLACK);
+            DrawText(strHighScore.c_str(),680,450,60,WHITE);
 
             if(CurScore > numHighScore){
                 DrawText("Woohoo!",320,500,80,WHITE);
@@ -200,11 +201,9 @@ int main() {
 
         EndDrawing();
         WaitTime(2.5);
-        
-        
+
     }
     
-
     CloseWindow();
     return 0;
 }
